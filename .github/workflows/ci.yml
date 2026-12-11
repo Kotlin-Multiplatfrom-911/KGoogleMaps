@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and test KGoogleMaps modules
+        run: |
+          ./gradlew \
+            :kgooglemaps-location:testAndroidHostTest \
+            :kgooglemaps-location:iosSimulatorArm64Test \
+            :kgooglemaps-location:compileKotlinIosArm64 \
+            :kgooglemaps-location:compileKotlinIosX64 \
+            :kgooglemaps:testAndroidHostTest \
+            :kgooglemaps:compileKotlinIosArm64 \
+            :kgooglemaps:compileKotlinIosSimulatorArm64 \
+            :kgooglemaps-location:publishToMavenLocal \
+            :kgooglemaps:publishToMavenLocal
